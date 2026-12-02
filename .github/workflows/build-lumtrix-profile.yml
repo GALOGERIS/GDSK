@@ -1,0 +1,53 @@
+name: Build LUMTRIX PROFILE module
+
+on:
+  push:
+    branches: [ lumtrix-profile ]
+    paths:
+      - 'app/**'
+      - 'lumtrix-profile/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - '.github/workflows/build-lumtrix-profile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build GDSK APK and LUMTRIX PROFILE AAR
+        run: gradle :app:assembleDebug :lumtrix-profile:assembleRelease
+
+      - name: Upload GDSK debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdsk-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload LUMTRIX PROFILE library
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumtrix-profile-aar
+          path: lumtrix-profile/build/outputs/aar/lumtrix-profile-release.aar
+          if-no-files-found: error
+          retention-days: 14
